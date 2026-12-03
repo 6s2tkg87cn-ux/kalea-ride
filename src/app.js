@@ -33,9 +33,9 @@ const PHYS={g:9.81,rho:1.2,crr:0.004,cda:0.32,bike:9,circ:2.105};
 const FEELS={real:{crr:0.005,cda:0.32,extra:2,alt:true,curves:true},std:{crr:0.004,cda:0.32,extra:0,alt:false,curves:false},light:{crr:0.004,cda:0.27,extra:0,alt:false,curves:false}};
 function applyFeel(){const f=FEELS[S.feel]||FEELS.real;PHYS.crr=f.crr;PHYS.cda=f.cda;PHYS.bike=9+f.extra;if(!f.alt)PHYS.rho=1.2;}
 const IS_MOBILE=/iPad|iPhone|iPod|Android/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-const S={feel:'real',trMeas:0,tire:2.105,fps:60,shiftFeel:'soft',toon:true,mass:75,chain:34,cog:14,diff:1,vshift:true,gear:12,quality:IS_MOBILE?'low':'high',rings:'50/34',cassette:'11,12,13,14,15,17,19,21,24,27,30,34',gearMode:'std',repeat:220,smooth:0.6,erg:false,ergW:200,ftp:250,sndBike:0.6,sndAmb:0.5,mute:false,botMode:'me',botWkg:2.5,life:true,hidePow:false,gearReal:true,zones:true,hrMax:0,hrSeen:0,ftpAuto:'ask',ftpNo:0,autoDev:true,keymap:null,clickRefresh:false,pmUse:true,gags:'manchmal',sex:'m',prof:0,ghost:true,tod:'zufall',wx:'zufall',season:'auto',p30:0,odo:0,
+const S={feel:'real',trMeas:0,tire:2.105,fps:60,shiftFeel:'soft',toon:true,mass:75,chain:34,cog:14,diff:1,vshift:true,gear:12,quality:IS_MOBILE?'low':'high',rings:'50/34',cassette:'11,12,13,14,15,17,19,21,24,27,30,34',gearMode:'std',repeat:220,smooth:0.6,erg:false,ergW:200,ftp:250,sndBike:0.6,sndAmb:0.5,mute:false,botMode:'gemeinsam',botWkg:2.5,life:true,hidePow:false,gearReal:true,zones:true,hrMax:0,hrSeen:0,ftpAuto:'ask',ftpNo:0,autoDev:true,keymap:null,clickRefresh:false,pmUse:true,gags:'manchmal',sex:'m',prof:0,ghost:true,tod:'zufall',wx:'zufall',season:'auto',p30:0,odo:0,
   power:0,cadence:0,hr:0,v:0,dist:0,elapsed:0,climb:0,lastH:null,
-  riding:false,started:false,paused:false,sim:false,simPower:150,cam:0,look:'warm',legPhase:0,wheel:0};
+  riding:false,started:false,paused:false,sim:false,simPower:150,plat:0.8,platT:0.8,botLevel:'mittel',cam:0,look:'warm',legPhase:0,wheel:0};
 const Z={learn:null,learnTimer:0,learned:{up:null,down:null},idle:new Map(),latch:0,log:[]};
 function loadSettings(){try{const o=JSON.parse(localStorage.getItem('kalea')||'{}');
   if(o.mass)S.mass=o.mass;if(o.chain)S.chain=o.chain;if(o.cog)S.cog=o.cog;
@@ -44,8 +44,8 @@ function loadSettings(){try{const o=JSON.parse(localStorage.getItem('kalea')||'{
   if(o.diff)S.diff=o.diff;if(o.quality&&!(IS_MOBILE&&!o.qualitySetOnMobile))S.quality=o.quality;S.qualitySetOnMobile=!!o.qualitySetOnMobile;if(o.rings)S.rings=o.rings;if(o.cassette)S.cassette=o.cassette;if(o.gearMode)S.gearMode=o.gearMode==='zwift'?'std':o.gearMode;if(o.repeat!==undefined)S.repeat=o.repeat;if(o.smooth!==undefined)S.smooth=o.smooth;if(o.ftp)S.ftp=o.ftp;if(o.ergW)S.ergW=o.ergW;if(['ask','auto','off'].includes(o.ftpAuto))S.ftpAuto=o.ftpAuto;if(o.ftpNo)S.ftpNo=o.ftpNo;if(typeof o.autoDev==='boolean')S.autoDev=o.autoDev;if(o.keymap&&typeof o.keymap==='object')S.keymap=o.keymap;if(typeof o.clickRefresh2==='boolean')S.clickRefresh=o.clickRefresh2;/* neuer Schlüssel: früher standardmäßig an – fror am Mac Bluetooth ein */if(typeof o.pmUse==='boolean')S.pmUse=o.pmUse;if(['selten','manchmal','oft','aus'].includes(o.gags))S.gags=o.gags;if(o.sex==='w'||o.sex==='m')S.sex=o.sex;if(['auto','fruehling','sommer','herbst','winter','schnee'].includes(o.season))S.season=o.season;if(o.prof)S.prof=1;
   try{const pr=JSON.parse(localStorage.getItem('kalea_net')||'{}');if(pr.col!==undefined)S.netCol=pr.col;}catch(e){} // Trikotfarbe (auch online)
   if(typeof o.ghost==='boolean')S.ghost=o.ghost;if(Number.isInteger(o.cam)&&o.cam>=0&&o.cam<5)S.cam=o.cam;if(typeof o.fpClean==='boolean')S.fpClean=o.fpClean;if(LOOKS[o.look])S.look=o.look;if(o.tod&&!((o.sv||0)<3&&o.tod==='mittag'&&o.wx==='sonnig'))S.tod=o.tod;if(o.wx&&!((o.sv||0)<3&&o.tod==='mittag'&&o.wx==='sonnig'))S.wx=o.wx; // alte Vorgabe → Zufall
-  if(typeof o.vshift==='boolean')S.vshift=o.vshift;if(typeof o.toon==='boolean')S.toon=o.toon;if(o.shiftFeel)S.shiftFeel=o.shiftFeel;if(o.fps)S.fps=o.fps;if(o.tire)S.tire=o.tire;if(['me','solo','fixed','off'].includes(o.botMode))S.botMode=o.botMode;if(o.botWkg)S.botWkg=o.botWkg;if(typeof o.life==='boolean')S.life=o.life;if(typeof o.hidePow==='boolean')S.hidePow=o.hidePow;if(typeof o.gearReal==='boolean')S.gearReal=o.gearReal;if(typeof o.zones==='boolean')S.zones=o.zones;if(o.hrMax>0)S.hrMax=o.hrMax;if(o.hrSeen>0)S.hrSeen=o.hrSeen;if(typeof o.sndBike==='number')S.sndBike=o.sndBike;if(typeof o.sndAmb==='number')S.sndAmb=o.sndAmb;if(typeof o.mute==='boolean')S.mute=o.mute;if(o.trMeas&&o.trGear&&!(oldDef&&o.trGear!=='34×14')){S.trMeas=o.trMeas;S.trGear=o.trGear;}if(oldDef&&Object.keys(o).length)setTimeout(saveSettings,0);if(o.feel==='zwift')o.feel='light';if(o.feel&&FEELS[o.feel])S.feel=o.feel;applyFeel();PHYS.circ=S.tire;if(o.learned)Z.learned=o.learned;}catch(e){}}
-function saveSettings(){try{localStorage.setItem('kalea',JSON.stringify({sv:3,botMode:S.botMode,botWkg:S.botWkg,life:S.life,hidePow:S.hidePow,gearReal:S.gearReal,zones:S.zones,hrMax:S.hrMax,hrSeen:S.hrSeen,sndBike:S.sndBike,sndAmb:S.sndAmb,mute:S.mute,feel:S.feel,trMeas:S.trMeas,trGear:S.trGear,tire:S.tire,fps:S.fps,shiftFeel:S.shiftFeel,qualitySetOnMobile:S.qualitySetOnMobile,toon:S.toon,mass:S.mass,chain:S.chain,cog:S.cog,diff:S.diff,vshift:S.vshift,quality:S.quality,rings:S.rings,cassette:S.cassette,gearMode:S.gearMode,repeat:S.repeat,smooth:S.smooth,ftp:S.ftp,ergW:S.ergW,ftpAuto:S.ftpAuto,ftpNo:S.ftpNo,autoDev:S.autoDev,keymap:S.keymap,clickRefresh2:S.clickRefresh,pmUse:S.pmUse,gags:S.gags,sex:S.sex,prof:S.prof,ghost:S.ghost,tod:S.tod,wx:S.wx,season:S.season,cam:S.cam,look:S.look,fpClean:S.fpClean,learned:Z.learned}));}catch(e){}}
+  if(typeof o.vshift==='boolean')S.vshift=o.vshift;if(typeof o.toon==='boolean')S.toon=o.toon;if(o.shiftFeel)S.shiftFeel=o.shiftFeel;if(o.fps)S.fps=o.fps;if(o.tire)S.tire=o.tire;{const bm=o.botMode==='me'||o.botMode==='fixed'?'gemeinsam':o.botMode;if(['gemeinsam','kreisel','rennen','jagd','solo','off'].includes(bm))S.botMode=bm;}if(GLV[o.botLevel])S.botLevel=o.botLevel;if(o.botWkg)S.botWkg=o.botWkg;if(typeof o.life==='boolean')S.life=o.life;if(typeof o.hidePow==='boolean')S.hidePow=o.hidePow;if(typeof o.gearReal==='boolean')S.gearReal=o.gearReal;if(typeof o.zones==='boolean')S.zones=o.zones;if(o.hrMax>0)S.hrMax=o.hrMax;if(o.hrSeen>0)S.hrSeen=o.hrSeen;if(typeof o.sndBike==='number')S.sndBike=o.sndBike;if(typeof o.sndAmb==='number')S.sndAmb=o.sndAmb;if(typeof o.mute==='boolean')S.mute=o.mute;if(o.trMeas&&o.trGear&&!(oldDef&&o.trGear!=='34×14')){S.trMeas=o.trMeas;S.trGear=o.trGear;}if(oldDef&&Object.keys(o).length)setTimeout(saveSettings,0);if(o.feel==='zwift')o.feel='light';if(o.feel&&FEELS[o.feel])S.feel=o.feel;applyFeel();PHYS.circ=S.tire;if(o.learned)Z.learned=o.learned;}catch(e){}}
+function saveSettings(){try{localStorage.setItem('kalea',JSON.stringify({sv:3,botMode:S.botMode,botLevel:S.botLevel,life:S.life,hidePow:S.hidePow,gearReal:S.gearReal,zones:S.zones,hrMax:S.hrMax,hrSeen:S.hrSeen,sndBike:S.sndBike,sndAmb:S.sndAmb,mute:S.mute,feel:S.feel,trMeas:S.trMeas,trGear:S.trGear,tire:S.tire,fps:S.fps,shiftFeel:S.shiftFeel,qualitySetOnMobile:S.qualitySetOnMobile,toon:S.toon,mass:S.mass,chain:S.chain,cog:S.cog,diff:S.diff,vshift:S.vshift,quality:S.quality,rings:S.rings,cassette:S.cassette,gearMode:S.gearMode,repeat:S.repeat,smooth:S.smooth,ftp:S.ftp,ergW:S.ergW,ftpAuto:S.ftpAuto,ftpNo:S.ftpNo,autoDev:S.autoDev,keymap:S.keymap,clickRefresh2:S.clickRefresh,pmUse:S.pmUse,gags:S.gags,sex:S.sex,prof:S.prof,ghost:S.ghost,tod:S.tod,wx:S.wx,season:S.season,cam:S.cam,look:S.look,fpClean:S.fpClean,learned:Z.learned}));}catch(e){}}
 
 /* ================= Welt: Gelände ================= */
 const VOLC={x:700,z:-500,h:330,r:1300};
@@ -1350,6 +1350,7 @@ function buildRoadside(){
     let cur=null;const deep=(k0,dir)=>{let best=k0,bd=0;for(let q=1;q<25;q++){const k=k0+dir*q;if(k<0||k>=M)break;const d=zoneAt(k*st).d;if(d>bd){bd=d;best=k;}}return best*st;};
     for(let k=1;k<M;k++){if(ins[k]&&!ins[k-1]){const j=deep(k,1);cur=townName(j,zoneAt(j));towns.push({i:k*st,end:0,nm:cur});}
       else if(!ins[k]&&ins[k-1]){const j=deep(k,-1);towns.push({i:k*st,end:1,nm:cur||townName(j,zoneAt(j))});cur=null;}}}
+  SPRINT_PTS=[];for(const t of towns)if(!t.end&&!SPRINT_PTS.some(q=>Math.abs(q.d-t.i*ds)<1500))SPRINT_PTS.push({d:t.i*ds,n:t.nm.n});
   const names=[];for(const t of towns){let k=names.findIndex(n=>n.n===t.nm.n);if(k<0&&names.length<10){names.push(t.nm);k=names.length-1;}t.slot=k<0?-1:k*2+t.end;}
   const tex=signAtlas(names),mat=glowMat(new THREE.MeshStandardMaterial({map:tex,vertexColors:true,roughness:0.7,alphaTest:0.5,side:THREE.DoubleSide}),'rs');
   // Vorlagen
@@ -2208,7 +2209,7 @@ function animRider(o,phase,wheelAng,st){const u=o.userData,b=u.bones,now=perform
 // Fahrer auf die Straße setzen; in Kurven legt er sich je nach Tempo hinein (dir=−1: Gegenverkehr)
 // Fahrer ganz nah an der Kamera ausblenden (2–4 m), damit nichts angeschnitten durchs Bild fährt; false = gar nicht zeichnen
 function camFade(o){const u=o.userData,sk=u.sk||(u.sk=o.children.find(c=>c.isSkinnedMesh));if(!sk)return true;
-  const d=Math.hypot(o.position.x-camera.position.x,o.position.y+0.9-camera.position.y,o.position.z-camera.position.z),a=VIEWS[S.cam]&&VIEWS[S.cam].fp?clamp((d-0.9)/0.7,0,1):clamp((d-2)/2,0,1),m=sk.material;
+  const d=Math.hypot(o.position.x-camera.position.x,o.position.y+0.9-camera.position.y,o.position.z-camera.position.z),a=VIEWS[S.cam]&&VIEWS[S.cam].fp?clamp((d-0.9)/0.7,0,1):clamp((d-3.6)/1.6,0,1),m=sk.material; /* dicht vor der Kamera (zwischen Kamera und dir) ganz weg statt halb durchsichtig */
   if(a>=1){if(m.transparent){m.transparent=false;m.opacity=1;m.depthWrite=true;}return true;}
   m.transparent=true;m.opacity=a;m.depthWrite=a>0.6;return a>0.04;}
 // Unscharf drehende Laufräder: ab ~18 km/h legt sich über jedes Laufrad eine halbdurchsichtige „Wischscheibe“ (ein InstancedMesh
@@ -2227,69 +2228,200 @@ function stepWheelBlur(){if(S.look==='klassisch'){if(WB.mesh)WB.mesh.visible=fal
   if(!(VIEWS[S.cam]&&VIEWS[S.cam].fp))put(player,S.v);for(const bt of BOTS)if(bt.active)put(bt.obj,bt.v);
   if(NET.state==='on')for(const q of NET.peers.values())if(q.obj)put(q.obj,q.v||0);
   for(let i=n;i<(WB.n||0);i++)m.setMatrixAt(i,_wbZ);WB.n=n;m.count=Math.max(n,1);if(!n)m.setMatrixAt(0,_wbZ);m.instanceMatrix.needsUpdate=true;}
-function placeRider(o,dist,lat,v,dir=1){const r=roadAt(dist),a=roadAt(dist+2*dir),rx=-r.tz,rz=r.tx; // dir −1: Gegenverkehr, schaut rückwärts
-  o.position.set(r.x+rx*lat,r.h+0.25,r.z+rz*lat);o.lookAt(a.x+rx*lat,a.h+0.25,a.z+rz*lat);
-  if(v){const p=roadAt(dist-3),q=roadAt(dist+3);let da=Math.atan2(q.tx,q.tz)-Math.atan2(p.tx,p.tz);da=Math.atan2(Math.sin(da),Math.cos(da));
-    const tgt=-dir*clamp(Math.atan(v*v*(da/6)/9.81),-0.55,0.55),u=o.userData;u.lean+=(tgt-u.lean)*0.12;o.rotateZ(u.lean);}}
+function placeRider(o,dist,lat,v,dir=1){const r=roadAt(dist),p=roadAt(dist-3.5),q=roadAt(dist+3.5),u=o.userData; // dir −1: Gegenverkehr, schaut rückwärts
+  let da=Math.atan2(q.tx,q.tz)-Math.atan2(p.tx,p.tz);da=Math.atan2(Math.sin(da),Math.cos(da));
+  // Ideallinie: Kurven etwas schneiden (zur Innenseite; da<0 = Kurve zur +lat-Seite), weich ein- und auslaufend;
+  // Gegenverkehr nur halb und nie über die Mitte
+  const cutT=-clamp(da*1.5,-0.85,0.85)*(dir<0?0.5:1);u.cut=(u.cut||0)+(cutT-(u.cut||0))*0.08;
+  const L2=dir<0?Math.min(lat+u.cut,-0.6):clamp(lat+u.cut,-0.9,2.8);u.latE=L2;
+  // Position auf einer geglätteten Linie (Knicke im Wegenetz werden zu Bögen), Richtung aus 7 m Sehne, weich nachgeführt
+  const hx=q.x-p.x,hz=q.z-p.z,hl=Math.hypot(hx,hz)||1,tx=hx/hl,tz=hz/hl,rx=-tz,rz=tx;
+  o.position.set((p.x+2*r.x+q.x)/4+rx*L2,(p.h+2*r.h+q.h)/4+0.25,(p.z+2*r.z+q.z)/4+rz*L2);
+  const yT=Math.atan2(tx*dir,tz*dir);if(u.yaw===undefined||Math.abs(dist-(u.yd||0))>30)u.yaw=yT;else{const dy=Math.atan2(Math.sin(yT-u.yaw),Math.cos(yT-u.yaw));u.yaw+=dy*0.25;}u.yd=dist;
+  o.rotation.set(0,0,0);o.rotateY(u.yaw);o.rotateX(-Math.atan2((q.h-p.h)*dir,7));
+  if(v){const tgt=-dir*clamp(Math.atan(v*v*(da/7)/9.81),-0.55,0.55);u.lean+=(tgt-u.lean)*0.12;o.rotateZ(u.lean);}}
 /* ================= Mitfahrer & Gegenverkehr ================= */
-// Rollen: „Gruppe“ fährt mit dir (richtet sich nach deiner Leistung der letzten ~30 s und bleibt in deiner Nähe),
-// „langsam“ überholst du, „schnell“ überholt dich ab und zu. Wer weit weg ist, wird außer Sicht neu eingesetzt,
-// damit die Strecke nie leer wirkt. S.botMode: 'me' (fahren mit mir) | 'solo' (ohne Gruppe, nur andere Fahrer auf der
-// Strecke) | 'fixed' (Gruppe mit S.botWkg) | 'off'.
+// Rollen: „Gruppe“ (6 Fahrer, siehe Gruppenfahrt unten), „langsam“ überholst du, „schnell“ überholt dich ab und zu.
+// Wer weit weg ist, wird außer Sicht neu eingesetzt, damit die Strecke nie leer wirkt.
 const BOT_DEFS=[['Lena K.',0x2e7dd7,0xf2f2f2,'group'],['Jonas',0x2bb673,0x222222,'group'],['Aylin',0xd63aa8,0x222222,'group'],['Sven',0x7a4fd6,0xe8e8e8,'group'],
+  ['Mia',0xf28c28,0x222222,'group'],['Lukas',0x1f9e89,0xe8e8e8,'group'],
   ['Tobi',0xf2c230,0x2a4a8a,'slow'],['Marie',0x18b5c9,0x9a1e1e,'slow'],['Hanna',0xff8fb8,0x222222,'slow'],['Paul',0xe04848,0x222222,'fast'],['Emre',0x3e8fe0,0xe8e8e8,'fast']];
 function initRiders(){
   player=null;makePlayer(false);
-  BOTS=BOT_DEFS.map(([name,color,frame,role])=>({name,color,role,mass:60+Math.random()*22,str:role==='group'?rnd(0.93,1.07):role==='slow'?rnd(0.66,0.8):rnd(1.18,1.32),
-    climb:rnd(0.88,1.12),off:rnd(-20,16),cad:rnd(82,94),dist:0,v:0,P:0,wkg:0,lat:0,latT:0,fat:0,surge:0,surgeT:rnd(60,200),seed:Math.random()*100,phase:Math.random()*6,wheel:0,active:true,
-    obj:makeRider(color,name,frame,{pony:['Lena K.','Aylin','Marie','Hanna'].includes(name)})}));
-  placeBotsStart();applyBotVis();initOncoming();initGhost();}
+  BOTS=BOT_DEFS.map(([name,color,frame,role])=>({name,color,role,mass:60+Math.random()*22,str:role==='group'?rnd(0.9,1.1):role==='slow'?rnd(0.66,0.8):rnd(1.18,1.32),
+    climb:rnd(0.88,1.12),cad:rnd(82,94),dist:0,v:0,P:0,wkg:0,lat:0,latT:0,lane:0.8,fat:0,seed:Math.random()*100,phase:Math.random()*6,wheel:0,active:true,
+    obj:makeRider(color,name,frame,{pony:['Lena K.','Aylin','Marie','Hanna','Mia'].includes(name)})}));
+  {const rv=BOTS.find(b=>b.name==='Jonas');rv.rival=true;rv.str=1;rv.climb=1;} // dein Rivale: genau so stark wie die Gruppenstufe
+  GRP.mode=null;placeBotsStart();applyBotVis();initOncoming();initGhost();}
 // Startaufstellung relativ zu dir (auch beim Wiedereinschalten mitten in der Fahrt)
-function placeBotsStart(){const gd=[-14,-7,8,15];let gk=0,sk=0,fk=0;
-  for(const b of BOTS){b.P=0;b.fat=0;b.surge=0;b._sg=undefined;
-    if(b.role==='group'){b.dist=S.dist+gd[gk++%4];b.v=S.v;b.lat=rnd(-0.6,2.4);}
+function placeBotsStart(){let gk=0,sk=0,fk=0;const gd=[-3,-1.5,2,3.5,-5,5.5];
+  for(const b of BOTS){b.P=0;b.fat=0;b._sg=undefined;
+    if(b.role==='group'){const k=gk++;b.lane=k%2?LANE_B:LANE_A;b.dist=S.dist+gd[k%6];b.v=S.v;b.lat=b.lane;}
     else if(b.role==='slow'){b.dist=S.dist+200+sk++*230+rnd(0,60);b.v=Math.max(6,S.v*0.8);b.lat=rnd(1.4,2.6);}
     else{b.dist=S.dist-170-fk++*170;b.v=Math.max(9,S.v);b.lat=rnd(-0.8,0.4);}
-    b.latT=b.lat;}}
+    b.latT=b.lat;}
+  GRP.mode=null;}
 function applyBotVis(){const on=S.botMode!=='off'&&(typeof NET==='undefined'||NET.state!=='on'||$('iNetBots').checked);
   for(const b of BOTS){b.active=on&&!(S.botMode==='solo'&&b.role==='group');b.obj.visible=b.active;}}
-function stepBots(dt){if(S.botMode==='off')return;
-  const t=performance.now()/1000,follow=S.botMode==='me',ref=S.botMode==='fixed'?S.botWkg:S.p30/S.mass,me=S.dist,curves=(FEELS[S.feel]||FEELS.real).curves;
-  for(const b of BOTS){if(!b.active)continue;const g=gradeAt(b.dist),gap=b.dist-me;let w;
-    if(b.role==='group'){w=ref*b.str;
-      // fährt mit dir: wer vorne wegzieht, lässt nach, wer hängt, drückt – jeder hat seinen Lieblingsplatz in der Gruppe
-      if(follow)w*=clamp(1-(gap-b.off)/90,0.6,1.35);
-      if(g>0.03)w*=b.climb;}
-    else{w=Math.max(ref,1.8)*b.str;if(g>0.03)w*=1.08*b.climb;}
-    b.fat=clamp(b.fat+dt*(g>0.04?1:-0.6)/900,0,0.15);w*=1-b.fat*(b.climb<1?1.6:0.6); // lange Anstiege machen müde
-    b.surgeT-=dt;if(b.surgeT<0){b.surge=b.role==='group'&&Math.random()<0.5?rnd(12,30):0;b.surgeT=rnd(90,240);} // ab und zu eine Attacke
-    if(b.surge>0){b.surge-=dt;w*=1.25;}
-    w*=1+0.05*Math.sin(t*0.07+b.seed)+0.03*Math.sin(t*0.37+b.seed*2);
-    const hangs=follow&&b.role==='group'&&gap<b.off-5; // wer in der Gruppe hinten hängt, tritt bergab weiter
-    if(!hangs){if(g<-0.035&&b.v>11)w=0;else if(g<-0.02)w*=0.4;} // bergab rollen lassen
-    let P=clamp(w*b.mass,0,b.mass*8);
-    if(b.role==='group'&&follow){
-      // „Fahren mit mir“: Tempo statt Watt nachfahren – jeder fährt dein Tempo und hält seinen Platz in der Gruppe
-      // (b.off m vor/hinter dir; bei einer Attacke kurz 25 m weiter vorne). So fährt die Gruppe nie davon, auch nicht
-      // im Windschatten. Bei einem harten Antritt von dir kommen sie nur mit gut 1,5-facher Leistung hinterher.
-      const want=b.off+5*Math.sin(t*0.04+b.seed)+(b.surge>0?25:0),vT=S.v<0.3?0:Math.max(0,S.v+clamp((want-gap)*0.05,-1.2,0.9)),M=b.mass+PHYS.bike,dr=draftFactor(b.dist,b);
-      P=Math.max(0,(roadForce(vT,g,M,dr)+1.2)*Math.max(vT,1)+M*(vT-b.v)/3*Math.max(vT,1.5));
-      P=Math.min(P,Math.max(ref,1.5)*b.mass*1.6+60);
+/* ================= Gruppenfahrt =================
+   Modi (S.botMode): gemeinsam (Gruppe bleibt zusammen, wartet), kreisel (belgischer Kreisel mit Führungswechseln, wartet),
+   rennen (Attacken, Ortsschild-Sprints, wartet nicht), jagd (zwei Ausreißer mit Vorsprung), solo, off.
+   Stärke (S.botLevel): Gruppentempo = Tempo, bei dem DU allein im Wind die Stufe × FTP treten müsstest. Im Rennen bestimmt die
+   Stufe auch Häufigkeit/Härte der Attacken, beim Ausreißer-Jagen den Vorsprung. Keine festen Plätze: jeder fährt am Hinterrad des
+   Vordermanns (zweireihig, du in der Mitte), wer vorne ist, macht das Tempo – auch du; lässt du nach, rollen die anderen vorbei. */
+const GLV={locker:{p:0.65,n:'Locker',att:420,boost:0.12,clA:0.3,spr:1,head:20},mittel:{p:0.75,n:'Mittel',att:300,boost:0.16,clA:0.45,spr:2,head:30},
+  zuegig:{p:0.85,n:'Zügig',att:210,boost:0.2,clA:0.6,spr:2,head:40},hart:{p:0.95,n:'Hart',att:150,boost:0.25,clA:0.75,spr:3,head:50}};
+const LANE_A=-0.2,LANE_B=1.8,K_LINE=0.8,K_BACK=2.4,PL={isP:true,name:'Du'};
+const GRP={mode:null,K:null,ease:1,t0:0,rotT:60,pFrontT:0,attT:0,spr:{p:null,dd:1e9,ann:false},msgT:0,drop:0,waiting:false,gapMsg:false,maxBehind:0,caught:0,lastClimb:null,hud:null,brkN:''};
+let SPRINT_PTS=[];
+function grpLevel(){return GLV[S.botLevel]||GLV.mittel;}
+function grpMsg(t,force){const now=performance.now();if(!force&&now-GRP.msgT<5000)return;GRP.msgT=now;toast(t);}
+function grpBots(){return BOTS.filter(b=>b.active&&b.role==='group');}
+// Tempo, bei dem man mit P Watt (Masse M, Windschatten dr) im Gleichgewicht fährt
+function speedFor(P,g,M,dr){let lo=0,hi=30;for(let k=0;k<22;k++){const v=(lo+hi)/2;if((roadForce(v,g,M,dr)+1.2)*Math.max(v,1)<P)lo=v;else hi=v;}return lo;}
+const rD=r=>r.isP?S.dist:r.dist,rV=r=>r.isP?S.v:r.v;
+function grpReset(){const Lv=grpLevel();GRP.mode=S.botMode;GRP.K=null;GRP.attT=Lv.att*rnd(0.4,0.8);GRP.spr={p:null,dd:1e9,ann:false};GRP.drop=0;GRP.waiting=false;GRP.gapMsg=false;
+  GRP.maxBehind=0;GRP.caught=S.odo||0;GRP.lastClimb=null;S.platT=0.8;GRP.ease=1;GRP.t0=S.elapsed||0;GRP.rotT=rnd(45,80);GRP.pFrontT=0;
+  grpBots().forEach((b,i)=>{b.lane=i%2?LANE_B:LANE_A;b.latT=b.lane;b.att=0;b.away=false;b.brk=false;b.spr=0;b.rest=0;b.take=0;});
+  if(!IS_ULM||!SPRINT_PTS.length){SPRINT_PTS=[];for(let d=2500;d<L-500;d+=5000)SPRINT_PTS.push({d,n:'Sprintwertung'});}
+  if(S.botMode==='jagd')grpBreakaway(Lv.head,false);}
+// Ausreißer: zwei Fahrer mit Vorsprung (headS Sekunden) oder per Attacke (headS=0)
+function grpBreakaway(headS,announce){const gb=grpBots().sort(()=>Math.random()-0.5).slice(0,2),vf=Math.max(6,speedFor(grpLevel().p*S.ftp,0,S.mass+PHYS.bike,1));
+  gb.forEach((b,k)=>{b.brk=true;b.away=false;b.att=headS?0:rnd(50,70);b.lane=k?LANE_B:LANE_A;b.latT=b.lane;if(headS){b.dist=S.dist+headS*vf+k*1.5;b.v=S.started&&S.v>1?vf:0;}});
+  GRP.brkN=gb.map(b=>b.name).join(' und ');if(announce)grpMsg('🏃 '+GRP.brkN+' setzen sich ab – hinterher!',true);}
+function grpAttack(b,why){if(!b||grpBots().some(x=>x.att>0||x.away))return;b.att=rnd(25,45);b.away=true;
+  grpMsg('⚡ '+b.name+(b.rival?' (dein Rivale)':'')+' attackiert'+(why||'')+'!',true);}
+// Belgischer Kreisel: eine Reihe (K_LINE, du mittendrin), wer vorne fertig ist, schert nach außen (K_BACK) aus und lässt sich
+// zurückfallen, hinten reiht er sich wieder ein. Deine Führung dauert 15 s; trittst du deutlich zu schwach, übernimmt der Nächste.
+function grpKreisel(dt,gb,vP,vG,Pg,start){let K=GRP.K;
+  if(!K){const all=gb.slice();all.push(PL);all.sort((a,b)=>rD(b)-rD(a));K=GRP.K={q:all,back:[],t:0,slow:0,ahead:0,pulls:0};}
+  K.q=K.q.filter(r=>r.isP||gb.includes(r));K.back=K.back.filter(r=>r.isP||gb.includes(r));for(const b of gb)if(!K.q.includes(b)&&!K.back.includes(b))K.back.push(b);
+  if(!K.q.length&&!K.back.length)return;if(!K.q.length){K.q=K.back.sort((a,b)=>rD(b)-rD(a));K.back=[];}
+  if(!start)K.t+=dt;const lead=K.q[0],toBack=(r,msg)=>{K.q.splice(K.q.indexOf(r),1);K.back.push(r);if(r.isP){S.platT=K_BACK;K.ahead=0;}if(msg)grpMsg(msg,true);};
+  if(!lead.isP){if(K.t>9+4*lead.str&&K.q.length>1){toBack(lead);K.t=0;K.slow=0;if(K.q[0]===PL)grpMsg('🔄 Du führst! Halte ~'+Math.round(Pg*1.05)+' W für 15 s',true);}}
+  else{K.slow=S.v<(GRP.vMe||vG)*0.85?K.slow+dt:0;
+    if(K.t>15||K.slow>3){const done=K.t>15;K.boost=8;toBack(PL,done?'🔄 Wechsel! Kurz locker treten und außen zurückfallen lassen':'🔄 '+(K.q[1]?K.q[1].name:'Jemand anderes')+' übernimmt – lass dich zurückfallen');
+      K.t=0;K.slow=0;if(done&&++K.pulls===10)award('kreisel');}}
+  // wer außen zurückgefallen ist, reiht sich hinten wieder ein; du kannst außen auch wieder nach vorne fahren
+  const lastQ=()=>K.q[K.q.length-1];
+  for(const r of K.back.slice()){const lq=lastQ();
+    if(r.isP&&K.q.length&&S.dist>rD(K.q[0])+5){K.ahead+=dt;if(K.ahead>4){K.back.splice(K.back.indexOf(r),1);K.q.unshift(PL);K.t=0;S.platT=K_LINE;grpMsg('🔄 Du bist vorne – du führst',true);}continue;}
+    if(!lq||rD(r)<rD(lq)-1.0){K.back.splice(K.back.indexOf(r),1);K.q.push(r);if(r.isP)S.platT=K_LINE;}}
+  {const i=K.q.indexOf(PL);if(i>0&&S.elapsed-GRP.t0>20){const ah=K.q[i-1],gap=rD(ah)-S.dist;
+    K.bump=gap<0.6&&S.v>rV(ah)+0.2?(K.bump||0)+dt:0;K.lag=gap>10&&i<K.q.length-1&&S.v<rV(ah)?(K.lag||0)+dt:0;
+    if(K.bump>0.8){K.bump=0;toBack(PL);} // aufgefahren: außen vorbei
+    else if(K.lag>4){K.lag=0;toBack(PL,'Lücke! Reih dich hinten wieder ein');}}}
+  // Sollgeschwindigkeiten
+  K.boost=Math.max(0,(K.boost||0)-dt);if(K.boost>0)vP*=1.04;const vLine=K.q[0]&&K.q[0].isP?S.v:vP;
+  // die Spitze wartet, wenn hinter ihr eine Lücke aufgeht (die Reihe bleibt zusammen)
+  K.q.forEach((r,i)=>{if(r.isP)return;r.latT=K_LINE;r.kre=1;if(i===0){const lq=K.q[K.q.length-1],gp=r.dist-rD(lq)-(K.q.length-1)*1.9;r._vT=gp>3?vP*clamp(1-(gp-3)*0.025,0.8,1):vP;return;}
+    const ah=K.q[i-1];r._vT=rV(ah)+clamp((rD(ah)-1.7-r.dist)*0.7,-1.6,1.5);});
+  for(const r of K.back)if(!r.isP){r.latT=K_BACK;r.kre=1;r._vT=Math.max(0,vLine-0.6);}
+  // Anzeige
+  const i=K.q.indexOf(PL);GRP.hud=i===0?{t:'KREISEL · DU FÜHRST',v:Math.max(0,Math.ceil(15-K.t))+' s',s:'~'+Math.round(Pg*1.05)+' W halten'}:
+    i>0?{t:'KREISEL',v:'Führung in '+i,s:i===1?'gleich bist du vorne':'im Windschatten'}:{t:'KREISEL',v:'Zurückfallen',s:'außen, dann hinten einreihen'};}
+function stepBots(dt){S.plat+=(S.platT-S.plat)*Math.min(1,dt*1.3);if(S.botMode==='off')return;
+  if(GRP.mode!==S.botMode)grpReset();
+  const t=performance.now()/1000,me=S.dist,curves=(FEELS[S.feel]||FEELS.real).curves,mode=S.botMode,Lv=grpLevel(),Pg=Lv.p*S.ftp,wkgG=Pg/S.mass,Mp=S.mass+PHYS.bike;
+  const start=S.elapsed<1||!S.riding,gb=grpBots(),pack=gb.filter(b=>!b.brk),hasPack=pack.length>0;
+  // Pulk = zusammenhängende Fahrer (Abstände < 15 m, du zählst mit); wer abgehängt ist, zählt nicht
+  let first=-1e9,last=1e9;{const ds2=pack.filter(b=>!b.away).map(b=>b.dist).sort((a,b)=>b-a);if(ds2.length){first=ds2[0];last=first;for(const d of ds2.slice(1)){if(last-d>15&&!(me<last&&me>d))break;last=d;}}}
+  const waits=mode==='gemeinsam'||mode==='kreisel';if(waits)GRP.ease=Math.min(1,GRP.ease+dt/900);
+  const vG=speedFor(Pg*(waits?GRP.ease:1),gradeAt(Math.max(first,me)+8),Mp,1),vMe=speedFor(Pg*(waits?GRP.ease:1),gradeAt(me+5),Mp,1),behind=hasPack&&last<1e8?last-me:0;GRP.vMe=vMe;
+  GRP.hud=null;
+  // Tempo der Gruppe: Stufe; wartet (gemeinsam/kreisel), wenn du hinten hängst; im Rennen erst, wenn du lange abgehängt bist
+  let vP=start?0:vG;
+  if(hasPack&&!start){
+    if(waits){const f=GRP.waiting?1:clamp((behind-6)/10,0,1);vP=vG*(1-f)+Math.min(vG,S.v*0.9)*f;
+      // wartet, bis du wieder dran bist – und fährt danach etwas ruhiger (erholt sich langsam wieder auf die Stufe)
+      if(behind>12&&!GRP.waiting){GRP.waiting=true;GRP.ease=Math.max(0.75,GRP.ease-0.06);grpMsg('⏳ Die Gruppe wartet auf dich');}else if(GRP.waiting&&behind<2.5){GRP.waiting=false;grpMsg('👍 Gruppe ist wieder zusammen',true);}}
+    else{GRP.maxBehind=Math.max(GRP.maxBehind,behind);
+      if(behind>6&&!GRP.gapMsg){GRP.gapMsg=true;grpMsg('⚠️ Lücke zuziehen! '+Math.round(behind)+' m');}
+      else if(GRP.gapMsg&&behind<2){GRP.gapMsg=false;if(GRP.maxBehind>15)grpMsg('👍 Du bist wieder dran');GRP.maxBehind=0;}
+      GRP.drop=behind>250?GRP.drop+dt:Math.max(0,GRP.drop-dt);
+      if(GRP.drop>90&&!GRP.regroup){GRP.regroup=true;grpMsg('Die Gruppe nimmt Tempo raus und lässt dich wieder heran',true);}
+      if(GRP.regroup){vP=Math.min(vG,S.v*0.85);if(behind<5){GRP.regroup=false;GRP.drop=0;}}}}
+  if(S.elapsed-GRP.t0<30&&!start)vP=Math.min(vP,S.v+0.6); // neutralisierter Start: die ersten 30 s rollt die Gruppe mit dir los
+  // Rennen: Attacken (zufällig und am Fuß der Anstiege), Ortsschild-Sprints
+  if(mode==='rennen'&&hasPack&&!start){GRP.attT-=dt;const cn=climbNow();
+    if(cn&&cn.in!==undefined&&cn.in<120&&GRP.lastClimb!==cn.c){GRP.lastClimb=cn.c;if(Math.random()<Lv.clA)grpAttack(pack.filter(b=>!b.away).sort((a,b)=>b.climb*b.str-a.climb*a.str)[0],' am '+cn.c.name);}
+    if(GRP.attT<0){GRP.attT=Lv.att*rnd(0.7,1.3);const cand=pack.filter(b=>b.dist>me-15);grpAttack(cand[Math.floor(Math.random()*cand.length)]);}
+    if(SPRINT_PTS.length&&S.odo>300){const md=((me%L)+L)%L;let nx=null,dd=1e9;for(const sp of SPRINT_PTS){const x=((sp.d-md)%L+L)%L;if(x<dd){dd=x;nx=sp;}}
+      const Sp=GRP.spr;
+      if(Sp.p&&nx!==Sp.p&&Sp.dd<80){/* Linie überquert: Wertung */const line=me-((md-Sp.p.d)%L+L)%L,rs=pack.map(b=>({n:b.name,t:(line-b.dist)/Math.max(b.v,1)}));rs.push({n:'Du',t:(line-me)/Math.max(S.v,1),me:true});
+        rs.sort((a,b)=>a.t-b.t);const k=rs.findIndex(x=>x.me),near=rs[k].t-rs[0].t<15,pl=Sp.p.n==='Sprintwertung'?'Sprintwertung':'Ortsschild '+Sp.p.n;
+        if(k===0){const d2=rs[1]?rs[1].t-rs[0].t:9;grpMsg('🏁 '+pl+': Sieg! 🎉'+(rs[1]&&d2<5?' '+rs[1].n+' +'+d2.toFixed(1).replace('.',',')+' s':''),true);award('osprint');}
+        else if(near)grpMsg('🏁 '+pl+': Platz '+(k+1)+' – '+rs[0].n+' gewinnt ('+(rs[k].t-rs[0].t).toFixed(1).replace('.',',')+' s vor dir)',true);
+        for(const b of pack)b.spr=0;}
+      if(nx!==Sp.p){Sp.p=nx;Sp.ann=false;}Sp.dd=dd;
+      if(dd<450&&!Sp.ann&&dd>60){Sp.ann=true;grpMsg('🏁 '+(nx.n==='Sprintwertung'?'Sprintwertung':'Ortsschild-Sprint '+nx.n)+' in '+Math.round(dd/50)*50+' m!',true);
+        pack.slice().sort((a,b)=>b.str*Math.random()-a.str*Math.random()).slice(0,Lv.spr).forEach(b=>b.spr=me+dd);}}}
+  // Ausreißer jagen
+  if(mode==='jagd'){const brk=gb.filter(b=>b.brk);
+    if(brk.length){const lead=Math.max(...brk.map(b=>b.dist));
+      if(me>=lead-4||(hasPack&&first>=lead-4)){for(const b of brk){b.brk=false;b.att=0;}if(me>=lead-4){grpMsg('🎯 Ausreißer gestellt! Stark gefahren',true);award('jagd');}else grpMsg('Die Gruppe hat die Ausreißer gestellt',true);GRP.caught=S.odo;}
+      else{const gs=(lead-me)/Math.max(S.v,vG,3);GRP.hud={t:'AUSREISSER',v:'+'+fmtT(gs),s:GRP.brkN+' · '+fmtK((lead-me)/1000,2)+' km'};}}
+    else{if(S.odo-GRP.caught>3000&&!start)grpBreakaway(0,true);GRP.hud={t:'AUSREISSER',v:'gestellt ✓',s:'die nächste Attacke kommt …'};}}
+  if(mode==='kreisel'&&hasPack)grpKreisel(dt,pack,vP,vG,Pg,start);
+  else if(hasPack){
+    // zweireihig am Hinterrad des Vordermanns; du fährst in der Mitte. Langsameren (auch dir) wird ausgewichen.
+    const anyAway=pack.some(b=>b.away),order=pack.filter(b=>!b.away).map(b=>({b,d:b.dist,v:b.v,lane:b.lane}));order.push({P:true,d:me,v:S.v,lane:S.plat});
+    const inPk=b=>!b.away&&!(b.att>0)&&!b.spr&&b.dist>=last-1&&b.dist<=first+1;
+    if(!start&&S.elapsed-GRP.t0>30){const fb=pack.filter(inPk).sort((a,b)=>b.dist-a.dist)[0],pFront=me>=first-0.5&&behind<8;
+      // ab und zu lässt sich der Vorderste außen zurückfallen
+      GRP.rotT-=dt;if(GRP.rotT<0){GRP.rotT=rnd(45,90);if(fb&&!pFront&&order.length>3)fb.rest=1;}
+      // du fährst schon lange vorne (ohne davonzufahren)? Dann kommt jemand nach vorne
+      GRP.pFrontT=pFront&&S.v<vMe*1.08?GRP.pFrontT+dt:0;
+      if(GRP.pFrontT>40){GRP.pFrontT=0;const nb=pack.filter(b=>inPk(b)&&b.dist<me&&b.dist>me-8).sort((a,b)=>b.dist-a.dist)[0];if(nb){nb.take=15;grpMsg('🔄 '+nb.name+' geht nach vorne – setz dich in den Windschatten');}}}
+    for(const b of pack)b.free=mode==='gemeinsam'&&!GRP.waiting&&behind<5&&gradeAt(b.dist)>0.04&&b.climb*b.str>1.04&&b.dist-last<35;
+    const tailOf=b=>{let m=behind<8?me:1e9;for(const o of pack)if(o!==b&&inPk(o)&&!o.rest)m=Math.min(m,o.dist);return m;};
+    for(const b of pack){b.latT=b.lane;if(b.away)continue;const g=gradeAt(b.dist);let ref=null,tgt=1e9;
+      if(b.rest){b.latT=2.6;b._vT=vP*0.88;if(b.dist<tailOf(b)-2)b.rest=0;continue;} // außen zurückfallen lassen, hinten wieder einreihen
+      if(b.take>0){b.take-=dt;b._vT=Math.max(vP,S.v+0.8);if(b.dist>me+3)b.take=0;continue;} // geht an dir vorbei nach vorne
+      for(const o of order){if(o.b===b||o.d<=b.dist)continue;if(o.P&&S.v<vP*0.94)continue;if(o.b&&(o.b.rest||o.b.free))continue;const tg=o.d-(Math.abs(o.lane-b.lane)<0.6?1.9:0.8);if(tg<tgt){tgt=tg;ref=o;}}
+      const freeClimb=b.free;
+      if(!ref||freeClimb){let v=vP;
+        if(freeClimb)v=vG*1.06;
+        else if(mode==='gemeinsam'){let nb=1e9;for(const o of order)if(o.b!==b&&o.d<b.dist)nb=Math.min(nb,b.dist-o.d);if(nb>6&&nb<1e8&&g<0.02)v=vP*0.85;} // vorne raus? oben/auf der Ebene kurz warten
+        else if(anyAway)v=vP*1.04; // Rennen: die Spitze der Gruppe jagt den Ausreißer
+        b._vT=v;}
+      else b._vT=ref.v+clamp((tgt-b.dist)*0.5,-1.6,1.3);}
+    // Platz in der Gruppe
+    const rank=order.filter(o=>o.d>me).length+1;
+    if(!GRP.hud)GRP.hud=mode==='rennen'?(()=>{const aw=pack.find(b=>b.away);if(aw)return {t:'RENNEN · '+Lv.n,v:aw.name+' vorne',s:'+'+fmtT((aw.dist-me)/Math.max(S.v,3))+' – hinterher?'};
+        const Sp=GRP.spr;if(Sp.p&&Sp.dd<2000)return {t:'RENNEN · '+Lv.n,v:'Platz '+rank+'/'+order.length,s:'🏁 '+(Sp.p.n==='Sprintwertung'?'Sprint':Sp.p.n)+' in '+fmtK(Sp.dd/1000,1)+' km'};
+        const rv=pack.find(b=>b.rival);return {t:'RENNEN · '+Lv.n,v:'Platz '+rank+'/'+order.length,s:rv?'Rivale '+rv.name+' '+(rv.dist>=me?'+':'−')+Math.round(Math.abs(rv.dist-me))+' m':''};})():
+      {t:'GRUPPE · '+Lv.n,v:'Platz '+rank+'/'+order.length,s:GRP.waiting?'wartet auf dich':behind>3?'Lücke '+Math.round(behind)+' m':''};}
+  for(const b of BOTS){if(!b.active)continue;const g=gradeAt(b.dist),gap=b.dist-me;let P;
+    if(b.role==='group'){let vT=b._vT===undefined?vP:b._vT,mult=b.kre?(g>0.035?1.6:2.0):g>0.035?(waits?1.12:1.18):1.5;b.kre=0;
+      if(b.att>0){b.att-=dt;vT=vG*(1+Lv.boost);mult=1.75;if(b.att<=0&&b.brk)b.att=0;}
+      else if(b.away){vT=gap>300?vG*0.95:vG*1.02;if(hasPack&&first>b.dist-8||me>b.dist-6){b.away=false;grpMsg('👥 '+b.name+' ist gestellt – alles wieder zusammen');}}
+      if(b.brk&&b.att<=0)vT=(b.dist-me>3000?0.9:1)*speedFor(Pg*1.06,g,Mp,0.86);
+      if(b.spr&&b.spr-b.dist<230&&b.spr-b.dist>-5){vT=Math.max(vT,vG*1.35,S.v+0.6);mult=2.4;}
+      if(start)vT=0;b._vT=undefined;
+      const M=b.mass+PHYS.bike,dr=draftFactor(b.dist,b);
+      P=Math.max(0,(roadForce(vT,g,M,dr)+1.2)*Math.max(vT,1)+M*(vT-b.v)/2*Math.max(vT,1.5));
+      P=Math.min(P,wkgG*b.mass*b.str*(g>0.03?b.climb:1)*mult+20);
       if(P<1&&b.v>vT+0.8)b.v=Math.max(vT,b.v-1.2*dt);} // bergab: aufrichten statt davonrollen
-    if(b.role==='group'&&(S.elapsed<1||(follow&&ref<0.05&&S.v<0.3)))P=0; // Gruppe wartet, bis du losfährst
+    else{let w=Math.max(S.p30/S.mass,1.8)*b.str;if(g>0.03)w*=1.08*b.climb;
+      b.fat=clamp(b.fat+dt*(g>0.04?1:-0.6)/900,0,0.15);w*=1-b.fat*(b.climb<1?1.6:0.6);
+      w*=1+0.05*Math.sin(t*0.07+b.seed)+0.03*Math.sin(t*0.37+b.seed*2);if(g<-0.035&&b.v>11)w=0;else if(g<-0.02)w*=0.4;
+      P=clamp(w*b.mass,0,b.mass*8);}
     b.P+=(P-b.P)*Math.min(1,dt*1.5);b.wkg=b.P/b.mass;
     b.v=advance(b.v,b.P,g,b.mass+PHYS.bike,draftFactor(b.dist,b),dt);
     if(curves)b.v=Math.min(b.v,Math.max(Math.min(curveLimit(b.dist),VCOMF),b.v-CURVE_DEC*1.4*dt));
     b.dist+=b.v*dt;b.wheel+=b.v/0.335*dt;b.phase+=(b.P>30?b.cad/60:0)*Math.PI*2*dt;
-    if(Math.random()<dt*0.1)b.latT=rnd(-0.9,2.6);
-    // direkt hinter dir sitzt die Kamera: dort nicht in ihrer Spur fahren (sonst wird der Fahrer im Bild abgeschnitten)
-    const bg=b.dist-me,inCam=bg<1&&bg>-14&&Math.abs(b.latT-0.8)<1.7;if(inCam)b.latT=b.latT>=0.8?2.6:-0.9;
-    b.lat+=(b.latT-b.lat)*dt*(bg<1&&bg>-14?0.9:0.3); // rechte Straßenhälfte
-    // weit weg? außer Sicht (hinter dir bzw. weit vorne) neu einsetzen
+    if(b.role!=='group'){if(Math.random()<dt*0.1)b.latT=rnd(-0.9,2.6);
+      const bg=b.dist-me,inCam=bg<1&&bg>-14&&Math.abs(b.latT-0.8)<1.7;if(inCam)b.latT=b.latT>=0.8?2.6:-0.9;} // nicht in die Kamera-Spur
+    b.lat+=(b.latT-b.lat)*Math.min(1,dt*(b.role==='group'?1.1:0.3));
+    // weit weg? außer Sicht neu einsetzen
     const gp=b.dist-me;
-    if(b.role==='group'){if(follow?Math.abs(gp)>400:Math.abs(gp)>900){b.dist=me-rnd(60,100);b.v=Math.max(S.v,3);b._sg=undefined;}}
+    if(b.role==='group'){if(!b.brk&&!b.away&&Math.abs(gp)>700){b.dist=me-rnd(60,100);b.v=Math.max(S.v,3);b._sg=undefined;}
+      else if(b.away&&(gp>1500||gp<-400)){b.away=false;b.dist=me-rnd(60,100);}}
     else if(b.role==='slow'){if(gp<-250||gp>1200){b.dist=me+rnd(350,600);b.v=Math.max(S.v*0.75,4);b._sg=undefined;}}
     else if(gp>350||gp<-800){b.dist=me-rnd(200,330);b.v=Math.max(S.v*1.1,7);b._sg=undefined;}}}
+function updateGroupHud(){const h=S.botMode!=='off'&&S.botMode!=='solo'&&S.started?GRP.hud:null,e=$('grpBox');if(!e)return;e.classList.toggle('hidden',!h);
+  if(h){$('grpT').textContent=h.t;$('grpV').textContent=h.v;$('grpS').textContent=h.s||'';}}
 // Gegenverkehr: Radfahrer auf der linken Straßenhälfte, die dir entgegenkommen
 const ONC={list:[]};
 function initOncoming(){ONC.list=[];const n=S.quality==='low'?3:5,cols=[0x2bb673,0xd63aa8,0xf2c230,0x18b5c9,0xe04848,0x7a4fd6];
@@ -2307,11 +2439,12 @@ function stepOncoming(dt){const on=S.life&&S.started;
 // Windschatten: weniger Luftwiderstand hinter einem Vordermann – dicht dran (bis 1,5 m) 30 %, bis 8 m auslaufend auf 8 %;
 // fährt mehr als einer knapp vor dir (Gruppe), kommen 5 % dazu. Ergebnis = Faktor auf den Luftwiderstand.
 function draftGain(g){return g<0.5||g>8?0:g<1.5?0.30:0.30-(g-1.5)*0.034;}
-function draftFactor(d,self){let best=0,n=0;
-  const add=o=>{const s=draftGain(o-d);if(s>0){n++;if(s>best)best=s;}};
-  if(self!==player)add(S.dist);
-  for(const b of BOTS)if(b!==self&&b.active)add(b.dist);
-  if(self===player&&NET.state==='on')for(const p of NET.peers.values())if(p.obj)add(p.disp);
+function draftFactor(d,self){let best=0,n=0;const sl=self===player?S.plat:self&&self.lat!==undefined?self.lat:0.8;
+  // seitlich versetzt gibt es weniger Windschatten (bis 1 m voll, ab 1,7 m keiner)
+  const add=(o,ol)=>{let s=draftGain(o-d);if(s>0){s*=clamp((1.7-Math.abs((ol===undefined?0.8:ol)-sl))/0.7,0,1);if(s>0.02){n++;if(s>best)best=s;}}};
+  if(self!==player)add(S.dist,S.plat);
+  for(const b of BOTS)if(b!==self&&b.active)add(b.dist,b.lat);
+  if(self===player&&NET.state==='on')for(const p of NET.peers.values())if(p.obj)add(p.disp,p.lat);
   return 1-Math.min(0.38,best+(n>1?0.05:0));}
 function roadForce(v,grade,mass,draft){const th=Math.atan(grade);
   return mass*PHYS.g*(Math.sin(th)+PHYS.crr*Math.cos(th))+0.5*PHYS.rho*PHYS.cda*draft*v*v;}
@@ -3540,7 +3673,7 @@ let hudT=0,ridersT=0;
 function updateHud(now){
   if(now-hudT<120)return;hudT=now;
   const r=roadAt(S.dist);
-  {const dt=Math.min(0.5,(now-(ZN.t||now))/1000);ZN.t=now;updateZones(dt);updateDraft();}
+  {const dt=Math.min(0.5,(now-(ZN.t||now))/1000);ZN.t=now;updateZones(dt);updateDraft();updateGroupHud();}
   $('hPow').textContent=S.hidePow&&S.zones?(ZN.pk>=0?'Z'+(ZN.pk+1):'–'):Math.round(T.pedaling?S.power:0);$('hPow').style.color=S.hidePow&&S.zones&&ZN.pk>=0?ZONES[ZN.pk].c:'';$('hCad').textContent=Math.round(S.cadence);$('hSpd').textContent=(S.v*3.6).toFixed(1);$('hSpdL').textContent=NET.rf!==1?(NET.rf>1?'🪢 Tempo +':'🪢 Tempo −')+Math.round(Math.abs(NET.rf-1)*100)+' %':'Tempo';
   $('hHr').textContent=S.hr?S.hr:'–';$('hDist').textContent=(S.odo/1000).toFixed(2);$('hTime').textContent=fmtTime(S.elapsed);$('hElev').textContent=Math.round(S.climb);
   const gp=r.grade*100,ge=$('grade'),ef=gradeAt(S.dist)*100,fmt=x=>(x>=0?'':'−')+Math.abs(x).toFixed(1)+'%';
@@ -4301,7 +4434,7 @@ function fpvCamera(dt,r,V){const u=player.userData,b=u.bones,now=performance.now
   fpvHands(dt);eye.add(_fpV.set(0,-0.015*FPV.brk,0.025*FPV.brk).applyQuaternion(player.quaternion));camera.position.copy(eye);fpvArms(eye,stand,dt);
   // Blick: die Straße voraus (in Kurven schaut man hinein), leicht nach unten geneigt; Steigungen hebt/senkt die Straße selbst
   const la=roadAt(S.dist+V.look),la2=roadAt(S.dist+V.look*0.45),rx=-r.tz,rz=r.tx;
-  _fpV.set((la.x+la2.x)/2+rx*V.lat-eye.x,0,(la.z+la2.z)/2+rz*V.lat-eye.z);const hd=Math.hypot(_fpV.x,_fpV.z)||1;
+  {const po=player.userData.latE!==undefined?player.userData.latE:0.8;_fpV.set((la.x+la2.x)/2+rx*(V.lat+po-0.8)-eye.x,0,(la.z+la2.z)/2+rz*(V.lat+po-0.8)-eye.z);}const hd=Math.hypot(_fpV.x,_fpV.z)||1;
   _fpV.y=0.6*((la.h+la2.h)/2-r.h)-hd*Math.tan(FPV.pitch);_fpV.normalize(); // Steigung nur zu 60 % mitschauen
   if(FPV.dir.lengthSq()<0.5)FPV.dir.copy(_fpV);else FPV.dir.lerp(_fpV,1-Math.exp(-dt*7)).normalize();
   // Kopf neigt sich halb mit dem Rad in die Kurve
@@ -4313,13 +4446,14 @@ function updateCamera(dt){
   if(!S.started){fpvSet(false);const t=performance.now()/1000*0.035;if(IS_ULM){camera.position.set(Math.cos(t)*1500,420,Math.sin(t)*1500);camera.lookAt(0,60,0);}else{camera.position.set(Math.cos(t)*3300+300,900,Math.sin(t)*3300-200);camera.lookAt(500,120,-300);}return;}
   const r=roadAt(S.dist),V=VIEWS[S.cam]||VIEWS[0];fpvSet(!!V.fp);if(V.fp){fpvCamera(dt,r,V);return;}
   const rb=roadAt(S.dist-V.back),la=roadAt(S.dist+V.look);
-  const rx=-r.tz,rz=r.tx,lat=V.lat;
+  const po=player&&player.userData.latE!==undefined?player.userData.latE:0.8,rx=-r.tz,rz=r.tx,lat=V.lat+po-0.8;
   const tp=new THREE.Vector3(rb.x+rx*lat,Math.max(rb.h,r.h)+V.up,rb.z+rz*lat);
-  const tl=new THREE.Vector3(la.x+rx*0.8,la.h+1.0,la.z+rz*0.8);
+  const tl=new THREE.Vector3(la.x+rx*po,la.h+1.0,la.z+rz*po);
   // Haus zwischen Kamera und Fahrer (enge Kurven in der Altstadt)? Dann näher heran und etwas höher
-  if(CAMOCC.size&&V.back>0){const px=r.x+rx*0.8,pz=r.z+rz*0.8,py=r.h+1.4,dx=tp.x-px,dy=tp.y-py,dz=tp.z-pz,Ld=Math.hypot(dx,dz);
+  if(S.botMode==='kreisel'&&V.back>0&&!V.fp)tp.y+=0.7; // im Kreisel sitzen Fahrer dicht hinter dir: Kamera etwas höher
+  if(CAMOCC.size&&V.back>0){const px=r.x+rx*po,pz=r.z+rz*po,py=r.h+1.4,dx=tp.x-px,dy=tp.y-py,dz=tp.z-pz,Ld=Math.hypot(dx,dz);
     for(let t=1.2;t<=Ld+0.6;t+=0.8){const q=Math.min(1,t/Ld);if(camBlocked(px+dx*q,pz+dz*q,py+dy*q)){const f=Math.max(0.2,(t-1.4)/Ld);tp.set(px+dx*f,py+dy*f+(1-f)*1.2,pz+dz*f);break;}}}
-  if(S.cam===3){tl.set(r.x+rx*0.8,r.h+1.0,r.z+rz*0.8);}
+  if(S.cam===3){tl.set(r.x+rx*po,r.h+1.0,r.z+rz*po);}
   const k=1-Math.exp(-dt*5),kl=1-Math.exp(-dt*(S.look==='klassisch'?5:3.4));camPos.lerp(tp,k);camLook.lerp(tl,kl); // Blickpunkt etwas träger: ruhigere Kamera
   const groundH=finalHeight(camPos.x,camPos.z)+0.8;if(camPos.y<groundH)camPos.y=groundH;
   camera.position.copy(camPos);
@@ -4351,7 +4485,7 @@ function frame(now){
   const idle=!S.started||S.paused||!$('setup').classList.contains('hidden')||!$('statsView').classList.contains('hidden'),cap=idle?30:(S.fps||60);
   if(now-PERF.lastF<1000/cap-1.5)return;PERF.lastF=now;perfTick(now);const dt=Math.min(0.1,(now-last)/1000);last=now;const t=now/1000;
   if(S.riding&&!S.paused)stepPhysics(dt);
-  placeRider(player,S.dist,0.8,S.v);animRider(player,S.legPhase,S.wheel,{v:S.v,w:(T.pedaling?S.power:0)/S.mass,g:gradeAt(S.dist)});
+  placeRider(player,S.dist,S.plat,S.v);animRider(player,S.legPhase,S.wheel,{v:S.v,w:(T.pedaling?S.power:0)/S.mass,g:gradeAt(S.dist)});
   for(const b of BOTS){if(!b.active)continue;placeRider(b.obj,b.dist,b.lat,b.v);const d2=b.obj.position.distanceToSquared(camera.position);b.obj.visible=d2<320*320&&camFade(b.obj);if(d2<200*200)animRider(b.obj,b.phase,b.wheel,{v:b.v,w:b.wkg,g:gradeAt(b.dist)});if(b.obj.userData.label)b.obj.userData.label.visible=d2>36;}
   if(S.started)stepWheelBlur();stepGhost(S.riding&&!S.paused?dt:0);stepFly(S.riding&&!S.paused?dt:0);stepGags(S.riding&&!S.paused?dt:0);stepWeather(dt);stepLife(dt,t);stepLand(dt);stepWet(dt);stepMist(dt,t);for(const c of clouds){c.position.x+=dt*(3+4*curWx().mix);if(c.position.x-camera.position.x>9000)c.position.x-=18000;}
   netStep(dt,now);updateCamera(dt);updateEnv(dt,t);{const w=curWx();WIND.t.value=t%3600;WIND.w.value=0.45+w.mix*0.45+(+w.rain||0)*0.5;}stepRain(dt);animExtras(dt,t);updateGrass();updateCull();if(S.started)updateMap(now);if(S.started)updateHud(now);
@@ -4460,10 +4594,10 @@ function wireUi(){
   $('bForgetDev').onclick=()=>{try{localStorage.removeItem('kalea_devs');}catch(e){}AUTO.state='';updateAutoUi();toast('Gemerkte Geräte vergessen');};
   $('bStart').onclick=()=>startRide(false);$('bSim').onclick=()=>startRide(true);
   $('menuBtn').onclick=openMenu;$('fsBtn').onclick=toggleFullscreen;$('c').addEventListener('click',()=>{if(FPV.on&&S.started&&!S.paused)fpvPage(1);}); /* Ich-Sicht: Tippen = nächste Radcomputer-Seite */$('camBtn').onclick=e=>{camNext();e.currentTarget.blur();};$('sndBtn').onclick=toggleMute;
-  $('iBotMode').value=S.botMode;$('iBotWkg').value=S.botWkg;$('iLife').checked=S.life;$('iGhost').checked=S.ghost;$('iTod').value=S.tod;$('iWx').value=S.wx;
+  $('iBotMode').value=S.botMode;$('iBotLevel').value=S.botLevel;$('iLife').checked=S.life;$('iGhost').checked=S.ghost;$('iTod').value=S.tod;$('iWx').value=S.wx;
   $('iTod').onchange=()=>{S.tod=$('iTod').value;saveSettings();if(S.tod==='zufall')wxRandomize();else applyWeather();};$('iWx').onchange=()=>{S.wx=$('iWx').value;saveSettings();if(S.wx==='zufall')wxRandomize();else applyWeather();};$('iGhost').onchange=()=>{S.ghost=$('iGhost').checked;saveSettings();};
-  $('iBotMode').onchange=()=>{const was=S.botMode;S.botMode=$('iBotMode').value;saveSettings();applyBotVis();if(was==='off'||was==='solo')placeBotsStart();};
-  $('iBotWkg').onchange=()=>{S.botWkg=clamp(+$('iBotWkg').value||2.5,1,6);$('iBotWkg').value=S.botWkg;saveSettings();};
+  $('iBotMode').onchange=()=>{const was=S.botMode;S.botMode=$('iBotMode').value;saveSettings();applyBotVis();if(was==='off'||was==='solo')placeBotsStart();GRP.mode=null;};
+  $('iBotLevel').onchange=()=>{S.botLevel=$('iBotLevel').value;saveSettings();GRP.mode=null;};
   $('iLife').onchange=()=>{S.life=$('iLife').checked;saveSettings();applyLifeVis();};
   $('iSndBike').value=Math.round(S.sndBike*100);$('iSndAmb').value=Math.round(S.sndAmb*100);sndVolume();
   $('iSndBike').oninput=()=>{S.sndBike=$('iSndBike').value/100;sndVolume();};$('iSndAmb').oninput=()=>{S.sndAmb=$('iSndAmb').value/100;sndVolume();};
@@ -5138,6 +5272,8 @@ const BADGES=[
   {id:'kom10',i:'🐐',n:'Bergziege',d:'10 verschiedene Bergwertungen gefahren',goal:10,v:c=>c.koms},
   {id:'pb',i:'👻',n:'Schneller als der Geist',d:'Eine eigene Bestzeit am Berg oder in der Runde verbessert',ev:1},
   {id:'sprint',i:'⚡',n:'Sprinter',d:'5 Sekunden lang über 10 W/kg',ev:1},
+  {id:'osprint',i:'🏁',n:'Ortsschild-Sieger',d:'Im Rennen einen Ortsschild-Sprint gewonnen',ev:1},{id:'kreisel',i:'🔄',n:'Kreiselprofi',d:'Im belgischen Kreisel 10 Führungen gefahren',ev:1},
+  {id:'jagd',i:'🎯',n:'Ausreißer gestellt',d:'Die Ausreißer selbst eingeholt',ev:1},
   {id:'ftp',i:'💪',n:'Stärker geworden',d:'Deine FTP ist gestiegen',ev:1},
   {id:'workout',i:'🏋️',n:'Durchgezogen',d:'Ein Workout bis zum Ende gefahren',ok:c=>c.wo>0},
   {id:'wo10',i:'📈',n:'Fleißig',d:'10 Workouts bis zum Ende gefahren',goal:10,v:c=>c.wo},
@@ -5207,7 +5343,7 @@ function disposeTree(o){o.traverse(c=>{if(c.geometry)c.geometry.dispose();if(c.i
 function clearWorld(){
   for(const o of scene.children.slice()){if(SCENE_BASE.has(o))continue;scene.remove(o);disposeTree(o);}
   HASH.clear();LAPCLIMB=0;MAXH=0;KOM_I=0;RVMAX=null;CLIMBS=[];START_AT=0;GHOST.ride=null;GHOST.obj=null;GHOST.gap=null;FLY.obj={};FLY.act=null;FLY.fx=null;FLY.bub=null;if(GAG.act&&GAG.act.stop)GAG.act.stop();GAG.act=null;GAG.bub=null;GAG.rp=null;
-  BOTS=[];smoke=[];boats=[];clouds=[];lavaMat=lavaLight=sky=water=player=null;WB.mesh=null;
+  BOTS=[];SPRINT_PTS=[];GRP.mode=null;smoke=[];boats=[];clouds=[];lavaMat=lavaLight=sky=water=player=null;WB.mesh=null;
   CULLS.length=0;GRASS_CHUNKS.length=0;TERR=null;heightTex=null;FACATLAS=null;
   RIV=null;RIVW=null;RIVG=null;LAKES=[];LAKEG=null;CAMOCC.clear();VR=[];VRHASH=new Map();RNAME=null;LANDMARK_FOOT=[];MAPBLD.length=0;OCC.clear();MAPPOLY.length=0;
   LABELS=[];FANS=[];BALLOONS=[];BIRDS=[];MAP.labels=[];MAP.bg=null;
@@ -5223,7 +5359,7 @@ function resetRide(){
   Object.assign(S,{dist:0,odo:0,v:0,elapsed:0,climb:0,lastH:null,legPhase:0,wheel:0,started:false,riding:false,paused:false});
   Object.assign(REC,{s:[],acc:0,start:Date.now(),koms:[],laps:[],ended:false});GHOST.t0=null;BADGE.r=badgeRide();BADGE.base=null;BADGE.p5.length=0;gagPlan();wxRandomize(); // neue Fahrt: neues Zufallswetter
   KOM.act=null;KOM.shownT=0;LAP.act=null;$('komBanner').classList.add('hidden');$('komBox').classList.add('hidden');
-  placeBotsStart();
+  S.plat=S.platT=0.8;placeBotsStart();
   $('hud').classList.add('hidden');$('statsView').classList.add('hidden');$('simBox').classList.add('hidden');
   $('bStart').textContent='Losfahren';$('bStart').onclick=()=>startRide(false);$('bSim').classList.remove('hidden');$('bStats').classList.add('hidden');$('bEnd').classList.add('hidden');}
 function newRide(){FTPNEW=null;resetRide();openMenu();}
