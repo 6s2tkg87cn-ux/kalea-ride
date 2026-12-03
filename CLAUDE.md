@@ -88,13 +88,26 @@ Kamera & Loop · UI-Verdrahtung (`wireUi`) · Start.
 - **Tempo-Gefühl im Bild:** Sichtfeld weitet sich (`updateCamera`), Kamera rubbelt leicht, Comic-Speed-Linien ab
   ca. 32 km/h im Konturen-Shader (`speedLines`, nur mit Comic-Konturen). Lautstärken `S.sndBike`,
   `S.sndAmb`, `S.mute`; Ton startet erst nach einer Berührung/Taste.
-- **Mitfahrer** (`BOTS`, `stepBots`, `S.botMode`; meiden die Kamera-Spur direkt hinter dir, `camFade` blendet Fahrer
-  näher als 4 m an der Kamera aus): Rollen „Gruppe“ (im Modus `me` Tempo-Regelung: fährt dein Tempo und
-  hält ihren Platz `b.off` ±5 m in der Gruppe, Leistung daraus berechnet, max. ~1,6 × deine W/kg – Watt-Nachfahren war mit
-  Windschatten immer zu schnell; bei `fixed` nach `S.botWkg`; wartet beim Start), „langsam“ (wirst überholt), „schnell“ (überholt
-  dich); weit Entfernte werden außer Sicht neu eingesetzt. Modi `me` / `solo` (ohne Gruppe, nur langsame und schnelle Fahrer) / `fixed` (`S.botWkg`) / `off`. Gegenverkehr
-  `ONC` auf der linken Straßenhälfte. Statische Körperteile jedes Fahrers sind in `makeRider` zu einem Mesh
-  zusammengefasst (Zeichenaufrufe sparen).
+- **Mitfahrer & Gruppenfahrt** (`BOTS`, `stepBots`, `GRP`; Menü → 👥 Mitfahrer): 6 Gruppen-Fahrer (Rivale Jonas = genau Stufenstärke) plus
+  „langsam“/„schnell“ (unverändert) und Gegenverkehr `ONC`. **Modi** `S.botMode`: `gemeinsam` (wartet, fährt nach Warten etwas ruhiger:
+  `GRP.ease`), `kreisel` (belgischer Kreisel, wartet), `rennen` (Attacken `grpAttack`, am Fuß von Anstiegen mit `clA`, Ortsschild-Sprints
+  aus `SPRINT_PTS` = Ortseingänge aus `buildRoadside`, Kalea alle 5 km; wartet nicht, erst nach 90 s > 250 m Rückstand), `jagd` (2 Ausreißer mit
+  20–50 s Vorsprung `grpBreakaway`, nach dem Stellen neue Attacke nach 3 km), `solo`, `off`. Alte Werte me/fixed → gemeinsam. **Stärke**
+  `S.botLevel` (`GLV` locker/mittel/zuegig/hart = 65/75/85/95 % FTP): Gruppentempo `vG` = Tempo, bei dem DU allein im Wind so viel trittst
+  (`speedFor`); im Rennen auch Attacken-Abstand/-Härte und Sprinterzahl, bei der Jagd der Vorsprung. **Pulk-Logik**: keine festen Plätze, jeder
+  fährt am Hinterrad des Vordermanns (zweireihig `LANE_A/B` = −0,2/1,8, du in der Mitte 0,8; Windschatten mit Seitenabstand in `draftFactor`),
+  Tempo-Regelung über Soll-Geschwindigkeit `b._vT` mit Leistungsdeckel (Stufe × Stärke × 1,5; am Berg 1,12/1,18 → Schwächere fallen zurück).
+  Wer vorne ist, macht das Tempo – auch du; bist du langsamer als ~94 % des Gruppentempos, fahren sie vorbei. Vorne wechseln sie sich ab
+  (`rest`: außen zurückfallen), führst du > 40 s, übernimmt jemand (`take`). „Pulk“ = zusammenhängende Fahrer (< 15 m Lücke), Abgehängte zählen
+  nicht. Neutralisierter Start (30 s rollt die Gruppe mit dir los). Gemeinsam: starke Kletterer fahren am Berg vor (`free`), oben wird gewartet.
+  **Kreisel** (`grpKreisel`, `GRP.K` = Reihe `q` auf `K_LINE` 0,8 + `back` außen auf `K_BACK` 2,4, `PL` = du): Bot-Führung 9–13 s, deine 15 s
+  (Ansage mit Zielwatt), zu schwach (< 85 % Tempo, 3 s) → Nächster übernimmt; außen zurückfallen, hinten einreihen; aufgefahren → außen vorbei,
+  > 5 m vor der Spitze → du führst; Spitze wartet, wenn die Reihe zu lang wird; Kreisel-Fahrer haben mehr Reserve (×2). Deine Seitenlage
+  `S.plat`/`S.platT` (wird in `stepBots` geglättet), Kamera folgt (`latE`), im Kreisel 0,7 m höher. Ansagen `grpMsg` (Toast, max. alle 5 s),
+  Anzeige `#grpBox` (`updateGroupHud`, `GRP.hud`). Abzeichen `osprint`, `kreisel` (10 Führungen), `jagd`. Gruppen-Fahrer zwischen Kamera und dir
+  werden ganz ausgeblendet (`camFade` 3,6–5,2 m). Getestet mit simuliertem „mitdenkendem“ Fahrer: Gemeinsam 0 % abseits, Kreisel ~3 %.
+- **Kurvenfahrt** (`placeRider`): Position auf geglätteter Linie ((p+2r+q)/4 bei ±3,5 m), Richtung aus 7-m-Sehne, weich nachgeführt (`u.yaw`),
+  Kurven werden zur Innenseite geschnitten (`u.cut` bis 0,85 m, Gegenverkehr halb und nie über die Mitte), Kurvenlage aus der Krümmung.
 - **Leben am Rand** (`LIFE`, `buildLife`, `stepLife`, Schalter `S.life`): Fußgänger/Jogger mit Hunden als Pool rund um
   dich (`stepWalkers`, drehen vor Wasser/Häusern um), Menschen auf Plätzen/Strand, Kühe, Pferde, Störche, Enten und
   Schwäne, Ausflugsboote auf der Donau, parkende Autos, Möwen und Delfine auf Kalea. Gegenverkehr: `placeRider(…,-1)` schaut

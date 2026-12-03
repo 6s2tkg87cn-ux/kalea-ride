@@ -111,6 +111,8 @@ table.kt small{display:block;color:var(--mut);font-size:11px}
 #badgePop small{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.8px;font-weight:700;color:#9d20a3}#badgePop b{display:block;font-size:21px;line-height:1.1}#badgePop span{display:block;font-size:13px;color:#4a3d5c}
 #draftBox{padding:4px 8px 5px;text-align:center;background:#dff1ff;border:2.5px solid var(--ink);border-radius:var(--r);box-shadow:var(--shadow);pointer-events:none}
 #draftBox b{display:block;font-size:24px;line-height:1.05;font-variant-numeric:tabular-nums;color:#1f6fb8}
+#grpBox{padding:4px 8px 6px;text-align:center;background:var(--paper);border:2.5px solid var(--ink);border-radius:var(--r);box-shadow:var(--shadow);pointer-events:none}
+#grpBox small{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.6px;color:var(--mut);font-weight:600}#grpBox b{display:block;font-size:21px;line-height:1.1;font-variant-numeric:tabular-nums}#grpBox span{display:block;font-size:12px;color:var(--mut);line-height:1.2}
 #draftBox small{font-size:10.5px;text-transform:uppercase;letter-spacing:.6px;color:var(--mut);font-weight:600}
 #grade{position:absolute;top:96px;right:16px;padding:4px 14px;font-size:30px;font-weight:700;font-variant-numeric:tabular-nums;text-align:center;min-width:110px;transition:background .3s;background:var(--gc,var(--paper))}
 #grade small{display:block;font-size:11.5px;font-weight:600;color:#4a3d5c;text-align:center}
@@ -262,11 +264,11 @@ body.fpv.fpclean #menuBtn,body.fpv.fpclean #camBtn{opacity:.35}body.fpv.fpclean 
 /* ---------- Neues HUD („Glas“, bei Look modern/warm: body.ui2) – nur Farben/Rahmen/Schrift, Größen und Lagen bleiben ---------- */
 body.ui2{--g-bg:rgba(14,13,26,.56);--g-bd:rgba(255,255,255,.13);--g-tx:#fff;--g-mut:rgba(236,236,248,.62);--g-sep:rgba(255,255,255,.1);--g-acc:#ff7396;--g-font:system-ui,-apple-system,'SF Pro Display','Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif}
 body.ui2.lk-warm{--g-bg:rgba(32,20,14,.52);--g-bd:rgba(255,236,214,.16);--g-mut:rgba(255,236,218,.66);--g-sep:rgba(255,236,214,.12);--g-acc:#ffa06b}
-body.ui2 #hud .top,body.ui2 #grade,body.ui2 #gearBox,body.ui2 #riders,body.ui2 #profileWrap,body.ui2 #simBox,body.ui2 #ergBox,body.ui2 #woBox,body.ui2 #komBox,body.ui2 #draftBox,body.ui2 #mapBox{
+body.ui2 #hud .top,body.ui2 #grade,body.ui2 #gearBox,body.ui2 #riders,body.ui2 #profileWrap,body.ui2 #simBox,body.ui2 #ergBox,body.ui2 #woBox,body.ui2 #komBox,body.ui2 #draftBox,body.ui2 #grpBox,body.ui2 #mapBox{
   background:var(--g-bg);border:1px solid var(--g-bd);border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.28);color:var(--g-tx);font-family:var(--g-font)}
-body.ui2:not(.lowq) #hud .top,body.ui2:not(.lowq) #grade,body.ui2:not(.lowq) #gearBox,body.ui2:not(.lowq) #riders,body.ui2:not(.lowq) #profileWrap,body.ui2:not(.lowq) #simBox,body.ui2:not(.lowq) #ergBox,body.ui2:not(.lowq) #woBox,body.ui2:not(.lowq) #komBox,body.ui2:not(.lowq) #draftBox{backdrop-filter:blur(12px) saturate(1.25);-webkit-backdrop-filter:blur(12px) saturate(1.25)}
+body.ui2:not(.lowq) #hud .top,body.ui2:not(.lowq) #grade,body.ui2:not(.lowq) #gearBox,body.ui2:not(.lowq) #riders,body.ui2:not(.lowq) #profileWrap,body.ui2:not(.lowq) #simBox,body.ui2:not(.lowq) #ergBox,body.ui2:not(.lowq) #woBox,body.ui2:not(.lowq) #komBox,body.ui2:not(.lowq) #draftBox,body.ui2:not(.lowq) #grpBox{backdrop-filter:blur(12px) saturate(1.25);-webkit-backdrop-filter:blur(12px) saturate(1.25)}
 body.ui2 .m{border-right:1px solid var(--g-sep)}body.ui2 .m span{font-weight:600;letter-spacing:-.3px}body.ui2 .m.big span{color:var(--g-acc);-webkit-text-stroke:0}
-body.ui2 .m label,body.ui2 .m small,body.ui2 #gearBox label,body.ui2 #ergBox label,body.ui2 #woBox label,body.ui2 #draftBox small,body.ui2 #grade small,body.ui2 #gearRatio,body.ui2 #ergBox .ev small,body.ui2 #woBox .wt span,body.ui2 #komBox .ks,body.ui2 #ergSub,body.ui2 #profileInfo{color:var(--g-mut);font-weight:500;letter-spacing:.9px}
+body.ui2 .m label,body.ui2 .m small,body.ui2 #gearBox label,body.ui2 #ergBox label,body.ui2 #woBox label,body.ui2 #draftBox small,body.ui2 #grpBox small,body.ui2 #grpBox span,body.ui2 #grade small,body.ui2 #gearRatio,body.ui2 #ergBox .ev small,body.ui2 #woBox .wt span,body.ui2 #komBox .ks,body.ui2 #ergSub,body.ui2 #profileInfo{color:var(--g-mut);font-weight:500;letter-spacing:.9px}
 body.ui2 #grade{border-left:4px solid var(--gc,rgba(255,255,255,.25));font-weight:600}
 body.ui2 #gearNum{font-weight:600}body.ui2 #gearNum.flash{color:var(--g-acc);transform:scale(1.18)}
 body.ui2 #ringsViz i,body.ui2 #casViz i{background:rgba(255,255,255,.18)}body.ui2 #ringsViz i.a,body.ui2 #casViz i.a{background:var(--g-acc)}
@@ -322,6 +324,7 @@ body.ui2 .route canvas{opacity:.9}
  #realGear{font-size:14px;margin:0 0 4px}#realGear small,#gearRatio{display:none}#gearBox.virt #gearNum{font-size:36px}
  #gearViz{height:16px;gap:4px;margin:1px 0 4px}#ringsViz,#casViz{gap:1px}#ringsViz i,#casViz i{width:3px}
  .gb{gap:5px}.gb button{font-size:17px;padding:0;border-width:2px;box-shadow:1px 2px 0 var(--ink)}#gearHint{font-size:10px}
+ #grpBox{padding:2px 4px 3px;border-width:2px;border-radius:12px}#grpBox b{font-size:15px}#grpBox span{font-size:10px}#grpBox small{font-size:9px}
  #draftBox{padding:2px 4px 3px;border-width:2px;box-shadow:2px 3px 0 var(--ink);border-radius:12px}#draftBox b{font-size:16px}#draftBox small{font-size:8px;letter-spacing:.2px}
  .zb{height:10px}.zb b{font-size:8px;line-height:10px;height:4px}.zb b.a{height:10px}
  #badgePop{bottom:96px;padding:6px 12px 6px 10px;gap:8px;border-width:2.5px;box-shadow:3px 4px 0 var(--ink)}#badgePop i{font-size:30px}#badgePop b{font-size:16px}#badgePop span{font-size:11px}
@@ -381,6 +384,7 @@ body.ui2 .route canvas{opacity:.9}
  #realGear{font-size:14px;margin:0 0 4px}#realGear small,#gearRatio{display:none}#gearBox.virt #gearNum{font-size:36px}
  #gearViz{height:16px;gap:4px;margin:1px 0 4px}#ringsViz,#casViz{gap:1px}#ringsViz i,#casViz i{width:3px}
  .gb{gap:5px}.gb button{font-size:17px;padding:0;border-width:2px;box-shadow:1px 2px 0 var(--ink)}#gearHint{font-size:10px}
+ #grpBox{padding:2px 4px 3px;border-width:2px;border-radius:12px}#grpBox b{font-size:15px}#grpBox span{font-size:10px}#grpBox small{font-size:9px}
  #draftBox{padding:2px 4px 3px;border-width:2px;box-shadow:2px 3px 0 var(--ink);border-radius:12px}#draftBox b{font-size:16px}#draftBox small{font-size:8px;letter-spacing:.2px}
  .zb{height:10px}.zb b{font-size:8px;line-height:10px;height:4px}.zb b.a{height:10px}
  #badgePop{bottom:96px;padding:6px 12px 6px 10px;gap:8px;border-width:2.5px;box-shadow:3px 4px 0 var(--ink)}#badgePop i{font-size:30px}#badgePop b{font-size:16px}#badgePop span{font-size:11px}
@@ -464,7 +468,7 @@ body.ui2 .route canvas{opacity:.9}
     <div id="gearHint"></div>
     <div class="gb vonly"><button id="gDown" title="leichter (↓)">−</button><button id="gUp" title="schwerer (↑)">+</button></div>
   </div>
-  <div id="draftBox" class="hidden"><b id="draftV">−0 %</b><small>🌬️ Windschatten</small></div>
+  <div id="draftBox" class="hidden"><b id="draftV">−0 %</b><small>🌬️ Windschatten</small></div><div id="grpBox" class="hidden"><small id="grpT">GRUPPE</small><b id="grpV"></b><span id="grpS"></span></div>
   </div>
   <div id="badgePop" class="hidden"></div>
   <div id="mapBox"><canvas id="mapC"></canvas><button id="mapMode" title="Karte umschalten (M)">Umgebung</button></div>
@@ -637,8 +641,8 @@ body.ui2 .route canvas{opacity:.9}
       <div class="mpane hidden" data-pane="mit">
         <h2>🤖 Computerfahrer</h2>
         <div class="grid">
-            <label>Mitfahrer<select id="iBotMode"><option value="me">Fahren mit mir (passen sich an)</option><option value="solo">Ohne Gruppe (nur andere Fahrer auf der Strecke)</option><option value="fixed">Feste Stärke</option><option value="off">aus</option></select><small>Eine Gruppe fährt mit dir, einige sind langsamer, ab und zu überholt dich jemand</small></label>
-            <label>Stärke der Gruppe (W/kg)<input id="iBotWkg" type="number" min="1" max="6" step="0.1" value="2.5"><small>nur bei „Feste Stärke“ – zum Dranbleiben üben</small></label>
+            <label>Mitfahrer<select id="iBotMode"><option value="gemeinsam">Gemeinsam – die Gruppe bleibt zusammen und wartet</option><option value="kreisel">Belgischer Kreisel – Führungen im Wechsel</option><option value="rennen">Rennen – Attacken und Ortsschild-Sprints</option><option value="jagd">Ausreißer jagen – zwei Fahrer haben Vorsprung</option><option value="solo">Ohne Gruppe (nur andere Fahrer auf der Strecke)</option><option value="off">aus</option></select><small>Keine festen Plätze: fährst du stärker, rollst du nach vorne, lässt du nach, sortierst du dich hinten ein</small></label>
+            <label>Stärke der Gruppe<select id="iBotLevel"><option value="locker">Locker (~65 % deiner FTP)</option><option value="mittel">Mittel (~75 %)</option><option value="zuegig">Zügig (~85 %)</option><option value="hart">Hart (~95 %)</option></select><small>Tempo, für das du allein im Wind so viel treten müsstest – im Windschatten weniger. Im Rennen auch Häufigkeit und Härte der Attacken, beim Ausreißer-Jagen der Vorsprung (20–50 s).</small></label>
         </div>
         <label class="chk"><input type="checkbox" id="iGhost" checked> 👻 Geist: gegen deine Bestzeit fahren (an jeder Bergwertung und in der Runde; frühere Fahrten startest du unter „Meine Fahrten“)</label>
         <h2 id="netHome">🌐 Online fahren – mit Freunden</h2>
